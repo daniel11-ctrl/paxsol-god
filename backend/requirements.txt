@@ -1,0 +1,43 @@
+# FastAPI and server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Database
+sqlalchemy==2.0.23
+alembic==1.12.1
+psycopg2-binary==2.9.9
+asyncpg==0.29.0
+
+# Redis and task queue
+redis==5.0.1
+celery==5.3.4
+
+# Authentication
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-dotenv==1.0.0
+
+# Crypto APIs
+python-binance==1.0.19
+ccxt==4.1.50
+
+# Data processing
+pandas==1.5.3
+numpy==1.24.3
+xgboost==1.7.6
+
+# Testing
+pytest==7.4.3
+
+# Technical analysis - we'll implement indicators manually
+# pandas-ta requires Python 3.10+, so we'll use manual calculations
+
+# HTTP client
+httpx==0.25.2
+aiohttp==3.9.1
+
+# Utilities
+pydantic==2.5.0
+pydantic-settings==2.1.0
+

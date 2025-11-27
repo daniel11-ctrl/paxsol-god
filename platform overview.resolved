@@ -1,0 +1,685 @@
+# Crypto Signals SaaS - Technical Architecture Document
+
+## 📋 Document Overview
+
+**Version:** 1.0  
+**Last Updated:** November 24, 2025  
+**Status:** Active Development  
+**Target Audience:** Developers, Technical Stakeholders
+
+---
+
+## 🎯 System Overview
+
+### Purpose
+A professional-grade cryptocurrency trading platform that generates AI-powered trading signals and executes automated trading strategies with advanced risk management.
+
+### Core Capabilities
+1. **Signal Generation** - ML-based market analysis and trade recommendations
+2. **Automated Trading** - Bot-driven trade execution with multiple strategies
+3. **Risk Management** - Advanced position sizing and stop-loss mechanisms
+4. **Performance Tracking** - Real-time monitoring and analytics
+
+### Architecture Style
+- **Pattern:** Microservices-ready monolith
+- **Communication:** REST API + WebSockets
+- **Data Flow:** Event-driven with real-time updates
+- **Deployment:** Containerized (Docker-ready)
+
+---
+
+## 🛠️ Technology Stack
+
+### Backend
+```
+Language:     Python 3.9+
+Framework:    FastAPI 0.104+
+ORM:          SQLAlchemy 2.0+
+Database:     SQLite (dev) → PostgreSQL (prod)
+Cache:        Redis (planned)
+ML:           XGBoost, scikit-learn, pandas
+WebSocket:    FastAPI WebSocket
+API Client:   python-binance
+```
+
+### Frontend
+```
+Framework:    Next.js 14.2.3 (React 18)
+Language:     TypeScript
+Styling:      Tailwind CSS + Shadcn UI
+State:        Zustand (lightweight state management)
+Charts:       TradingView Widget
+HTTP Client:  Axios
+```
+
+### DevOps & Infrastructure
+```
+Version Control:  Git
+CI/CD:           GitHub Actions (planned)
+Containerization: Docker
+Hosting:         Railway/Vercel (recommended)
+Monitoring:      Sentry (planned)
+```
+
+---
+
+## 🏗️ System Architecture
+
+### High-Level Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Client Layer                          │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │Dashboard │  │ Signals  │  │   Bots   │  │ Settings │   │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘   │
+│       │             │              │              │          │
+│       └─────────────┴──────────────┴──────────────┘          │
+│                          │                                   │
+└──────────────────────────┼───────────────────────────────────┘
+                           │ HTTPS/WSS
+┌──────────────────────────┼───────────────────────────────────┐
+│                    API Gateway Layer                         │
+│                   (FastAPI + CORS)                           │
+└──────────────────────────┼───────────────────────────────────┘
+                           │
+        ┌──────────────────┼──────────────────┐
+        │                  │                  │
+┌───────▼────────┐ ┌──────▼──────┐ ┌────────▼────────┐
+│ Signal Engine  │ │ Bot Manager │ │ Trade Executor  │
+│                │ │             │ │                 │
+│ • ML Models    │ │ • Bot Tasks │ │ • Order Mgmt    │
+│ • Indicators   │ │ • Scheduler │ │ • Position Mgmt │
+│ • Filters      │ │ • Monitor   │ │ • Risk Checks   │
+└───────┬────────┘ └──────┬──────┘ └────────┬────────┘
+        │                  │                  │
+        └──────────────────┼──────────────────┘
+                           │
+┌──────────────────────────▼───────────────────────────────────┐
+│                     Data Layer                               │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │PostgreSQL│  │  Redis   │  │ Binance  │  │ External │   │
+│  │   DB     │  │  Cache   │  │   API    │  │   APIs   │   │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
+└──────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 📁 Project Structure
+
+### Backend Structure
+```
+backend/
+├── app/
+│   ├── main.py                    # FastAPI app entry point
+│   ├── config.py                  # Configuration & env vars
+│   ├── ws.py                      # WebSocket manager
+│   │
+│   ├── api/v1/                    # API endpoints
+│   │   ├── auth.py                # Authentication
+│   │   ├── signals.py             # Signal CRUD
+│   │   ├── trading.py             # Trading operations
+│   │   ├── bot_manager.py         # Bot management
+│   │   ├── pairs_trading.py       # Pairs trading
+│   │   ├── performance.py         # Performance metrics
+│   │   ├── sentiment.py           # Sentiment data
+│   │   ├── backtest.py            # Backtesting
+│   │   └── sample_data.py         # Test data generation
+│   │
+│   ├── models/                    # Database models
+│   │   ├── database.py            # DB connection
+│   │   ├── user.py                # User model
+│   │   ├── signal.py              # Signal model
+│   │   ├── bot_task.py            # Bot configuration
+│   │   ├── position.py            # Trading positions
+│   │   └── performance.py         # Performance tracking
+│   │
+│   ├── services/                  # Business logic
+│   │   ├── auth_service.py        # Auth logic
+│   │   ├── signal_service.py      # Signal generation
+│   │   ├── pairs_bot.py           # Pairs trading bot
+│   │   ├── trade_executor.py      # Trade execution
+│   │   ├── risk_manager.py        # Risk management
+│   │   ├── backtest_service.py    # Backtesting
+│   │   └── binance_websocket.py   # Real-time data
+│   │
+│   └── signal_generator/          # Signal generation engine
+│       ├── engine.py              # Main signal engine
+│       ├── market_data.py         # Market data aggregator
+│       ├── position_sizing.py     # Position sizing algorithms
+│       ├── advanced_risk.py       # Advanced risk management
+│       ├── entry_filters.py       # Entry validation filters
+│       │
+│       ├── strategies/            # Trading strategies
+│       │   ├── base.py            # Base strategy class
+│       │   ├── pairs_trading.py   # Pairs trading
+│       │   ├── momentum.py        # Momentum strategy
+│       │   └── mean_reversion.py  # Mean reversion
+│       │
+│       └── data_collectors/       # Data collection
+│           └── price_collector.py # Binance price data
+│
+├── tests/                         # Test suite
+├── scripts/                       # Utility scripts
+├── models/                        # ML model files
+├── requirements.txt               # Python dependencies
+└── Dockerfile                     # Container config
+```
+
+### Frontend Structure
+```
+frontend/
+├── app/                           # Next.js app router
+│   ├── page.tsx                   # Landing page
+│   ├── layout.tsx                 # Root layout
+│   │
+│   ├── dashboard/                 # Dashboard
+│   │   └── page.tsx
+│   │
+│   ├── signals/                   # Signals
+│   │   ├── page.tsx               # Signal list
+│   │   └── [id]/page.tsx          # Signal detail
+│   │
+│   ├── bots/                      # Bots
+│   │   ├── page.tsx               # Bot list
+│   │   └── [id]/page.tsx          # Bot detail
+│   │
+│   └── settings/                  # Settings
+│       └── page.tsx
+│
+├── components/                    # React components
+│   ├── ui/                        # Shadcn UI components
+│   ├── SignalCard.tsx             # Signal display
+│   ├── BotConfigModal.tsx         # Bot configuration
+│   ├── TradingViewChart.tsx       # Chart widget
+│   ├── ActiveBotsList.tsx         # Bot list
+│   └── PerformanceDashboard.tsx   # Performance metrics
+│
+├── lib/                           # Utilities
+│   └── api.ts                     # API client
+│
+├── store/                         # State management
+│   ├── auth.ts                    # Auth state
+│   └── toast.ts                   # Toast notifications
+│
+├── hooks/                         # Custom hooks
+│   └── useSignals.ts              # Signal data hook
+│
+└── public/                        # Static assets
+```
+
+---
+
+## 🔄 Data Flow
+
+### Signal Generation Flow
+```
+1. User Request
+   ↓
+2. API: POST /api/v1/signals/generate/{symbol}
+   ↓
+3. SignalEngine.generate_signal()
+   ↓
+4. MarketDataAggregator.get_historical_data()
+   ↓
+5. Binance API → Fetch OHLCV data
+   ↓
+6. Calculate Indicators (RSI, MACD, etc.)
+   ↓
+7. ML Model Prediction (XGBoost)
+   ↓
+8. Apply Entry Filters (Volume, Trend, RSI)
+   ↓
+9. Calculate Position Size (Kelly/ATR/Risk Parity)
+   ↓
+10. Calculate Stop Loss & Take Profit
+   ↓
+11. Save Signal to Database
+   ↓
+12. Return Signal to Frontend
+```
+
+### Bot Execution Flow
+```
+1. User Creates Bot (BotConfigModal)
+   ↓
+2. API: POST /api/v1/bot/bots/create
+   ↓
+3. Create BotTask in Database
+   ↓
+4. Initialize PairsTradingBot
+   ↓
+5. Start Monitoring Loop (async)
+   ↓
+6. Every N seconds:
+   │
+   ├─→ Fetch Market Data
+   │   ↓
+   ├─→ Analyze Pairs/Assets
+   │   ↓
+   ├─→ Check Entry Filters
+   │   ↓
+   ├─→ Calculate Position Size
+   │   ↓
+   ├─→ Execute Trade (if conditions met)
+   │   ↓
+   └─→ Update Position in Database
+```
+
+### Real-Time Data Flow
+```
+Binance WebSocket
+   ↓
+BinanceWebSocketManager
+   ↓
+Price Updates → Redis Cache (planned)
+   ↓
+WebSocket → Frontend
+   ↓
+Update UI (Charts, Prices, Positions)
+```
+
+---
+
+## 💾 Database Schema
+
+### Core Tables
+
+**users**
+```sql
+id              UUID PRIMARY KEY
+email           VARCHAR(255) UNIQUE
+hashed_password VARCHAR(255)
+created_at      TIMESTAMP
+```
+
+**signals**
+```sql
+id              UUID PRIMARY KEY
+symbol          VARCHAR(20)
+signal_type     VARCHAR(10)  -- BUY/SELL
+confidence      DECIMAL(5,2) -- 0-100
+risk_score      INTEGER      -- 1-10
+entry_price     DECIMAL(20,8)
+stop_loss       DECIMAL(20,8)
+take_profit     JSON         -- [{price, percentage}]
+reasoning       TEXT
+indicators      JSON
+features        JSON
+model_metadata  JSON
+created_at      TIMESTAMP
+```
+
+**bot_tasks**
+```sql
+id          UUID PRIMARY KEY
+user_id     UUID FOREIGN KEY
+config      JSON         -- Bot configuration
+running     BOOLEAN
+created_at  TIMESTAMP
+updated_at  TIMESTAMP
+```
+
+**positions**
+```sql
+id              UUID PRIMARY KEY
+user_id         UUID FOREIGN KEY
+symbol          VARCHAR(20)
+entry_price     DECIMAL(20,8)
+quantity        DECIMAL(20,8)
+stop_loss       DECIMAL(20,8)
+take_profit     DECIMAL(20,8)
+status          VARCHAR(20)  -- OPEN/CLOSED
+pnl             DECIMAL(20,8)
+created_at      TIMESTAMP
+closed_at       TIMESTAMP
+```
+
+**user_settings**
+```sql
+id                      UUID PRIMARY KEY
+user_id                 UUID FOREIGN KEY
+intel_integrations      JSON
+exchange_integrations   JSON
+preferences             JSON
+```
+
+---
+
+## 🔌 API Structure
+
+### Authentication
+```
+POST   /api/v1/auth/register
+POST   /api/v1/auth/login
+GET    /api/v1/auth/me
+```
+
+### Signals
+```
+GET    /api/v1/signals              # List signals
+GET    /api/v1/signals/{id}         # Get signal
+POST   /api/v1/signals/generate/{symbol}
+GET    /api/v1/signals/klines       # OHLCV data
+GET    /api/v1/signals/plan/{id}    # Trade plan
+```
+
+### Bots
+```
+POST   /api/v1/bot/bots/create
+GET    /api/v1/bot/bots/list
+GET    /api/v1/bot/bots/{id}/status
+POST   /api/v1/bot/bots/{id}/stop
+GET    /api/v1/bot/strategies
+```
+
+### Trading
+```
+POST   /api/v1/trading/open_from_signal/{id}
+GET    /api/v1/trading/positions
+POST   /api/v1/trading/close/{id}
+POST   /api/v1/trading/bot/start
+POST   /api/v1/trading/bot/stop
+GET    /api/v1/trading/bot/status
+```
+
+### Pairs Trading
+```
+GET    /api/v1/pairs/scan
+GET    /api/v1/pairs/analyze/{symbolA}/{symbolB}
+POST   /api/v1/pairs/execute
+POST   /api/v1/pairs/close
+GET    /api/v1/pairs/live/{symbolA}/{symbolB}
+```
+
+### Performance
+```
+GET    /api/v1/performance/{bot_id}/stats
+GET    /api/v1/performance/{bot_id}/equity
+```
+
+### Sentiment (External Data)
+```
+GET    /api/v1/sentiment/{symbol}
+GET    /api/v1/sentiment/{symbol}/lunarcrush
+GET    /api/v1/sentiment/{symbol}/santiment
+GET    /api/v1/sentiment/{symbol}/glassnode
+```
+
+---
+
+## 🤖 Trading Engine Architecture
+
+### Signal Engine Components
+
+**1. Market Data Layer**
+- [MarketDataAggregator](file:///Users/daniel/crypto-signals-saas/backend/app/signal_generator/market_data.py#13-100) - Fetches and normalizes data
+- [PriceCollector](file:///Users/daniel/crypto-signals-saas/backend/app/signal_generator/data_collectors/price_collector.py#7-92) - Binance API client
+- Caching layer (planned)
+
+**2. Analysis Layer**
+- [SignalEngine](file:///Users/daniel/crypto-signals-saas/backend/app/signal_generator/engine.py#10-261) - Orchestrates signal generation
+- ML Model (XGBoost) - Predicts trade success
+- Technical Indicators - RSI, MACD, Bollinger Bands, etc.
+
+**3. Filtering Layer**
+- [EntryFilterService](file:///Users/daniel/crypto-signals-saas/backend/app/signal_generator/entry_filters.py#11-129) - Validates entry conditions
+  - Volume confirmation
+  - Trend alignment
+  - RSI range
+  - ADX strength
+
+**4. Risk Management Layer**
+- [PositionSizer](file:///Users/daniel/crypto-signals-saas/backend/app/signal_generator/position_sizing.py#9-133) - Calculates position size
+  - Kelly Criterion
+  - ATR-based sizing
+  - Risk Parity
+- [AdvancedRiskManager](file:///Users/daniel/crypto-signals-saas/backend/app/signal_generator/advanced_risk.py#11-159) - Stop loss & take profit
+  - ATR stops
+  - Chandelier exits
+  - Trailing stops
+  - Scaled exits
+
+### Bot Execution Engine
+
+**Bot Types:**
+1. **Pairs Trading Bot** - Market-neutral spread trading
+2. **Momentum Bot** - Trend-following strategy
+3. **Mean Reversion Bot** - Counter-trend strategy
+4. **Grid Trading Bot** (planned)
+5. **DCA Bot** (planned)
+
+**Execution Flow:**
+```python
+class PairsTradingBot:
+    def __init__(config: BotConfig)
+    
+    async def start():
+        # Main monitoring loop
+        while running:
+            await _monitor_and_trade()
+            await asyncio.sleep(check_interval)
+    
+    async def _monitor_and_trade():
+        # 1. Fetch market data
+        # 2. Analyze pairs/assets
+        # 3. Check entry filters
+        # 4. Calculate position size
+        # 5. Execute trade (if conditions met)
+        # 6. Monitor positions
+        # 7. Execute exits (stop/target/signal)
+```
+
+---
+
+## 🚀 Deployment Architecture
+
+### Development Environment
+```
+Local Machine
+├── Backend: http://localhost:8000
+├── Frontend: http://localhost:3000
+└── Database: SQLite (./cryptosignals.db)
+```
+
+### Staging Environment (Recommended)
+```
+Railway/DigitalOcean
+├── Backend: https://api-staging.yourdomain.com
+├── Frontend: https://staging.yourdomain.com (Vercel)
+├── Database: PostgreSQL (Supabase/Railway)
+└── Redis: Upstash
+```
+
+### Production Environment
+```
+Cloud Provider (AWS/GCP/Railway)
+├── Backend: https://api.yourdomain.com
+│   ├── Load Balancer
+│   ├── Auto-scaling (2-10 instances)
+│   └── Health checks
+│
+├── Frontend: https://yourdomain.com (Vercel)
+│   ├── CDN (Cloudflare)
+│   └── Edge caching
+│
+├── Database: PostgreSQL
+│   ├── Primary (read/write)
+│   ├── Replica (read-only)
+│   └── Automated backups
+│
+├── Cache: Redis
+│   └── Session & data caching
+│
+└── Monitoring
+    ├── Sentry (errors)
+    ├── Datadog (metrics)
+    └── UptimeRobot (uptime)
+```
+
+---
+
+## 🔐 Security Architecture
+
+### Authentication Flow
+```
+1. User Login → POST /api/v1/auth/login
+2. Verify credentials (bcrypt)
+3. Generate JWT token (HS256)
+4. Return token to client
+5. Client stores in localStorage
+6. Include in Authorization header for API calls
+```
+
+### API Security
+- **CORS:** Whitelist production domains only
+- **Rate Limiting:** 100 requests/minute per IP
+- **Input Validation:** Pydantic models
+- **SQL Injection:** SQLAlchemy ORM (parameterized queries)
+- **XSS Protection:** Content Security Policy headers
+
+### Trading Security
+- **API Keys:** Encrypted at rest
+- **IP Whitelisting:** Binance API keys restricted to server IPs
+- **2FA:** Planned for user accounts
+- **Withdrawal Limits:** Configurable per user
+- **Circuit Breakers:** Auto-stop after N consecutive losses
+
+---
+
+## 📊 Performance Targets
+
+### API Performance
+- **Response Time:** < 500ms (P95)
+- **Throughput:** > 100 req/sec
+- **Uptime:** 99.9%
+- **Error Rate:** < 1%
+
+### Database Performance
+- **Query Time:** < 100ms (P95)
+- **Connection Pool:** 10-50 connections
+- **Backup Frequency:** Every 6 hours
+
+### Trading Performance
+- **Signal Generation:** < 2 seconds
+- **Order Execution:** < 2 seconds (Binance API)
+- **Position Monitoring:** Every 5 seconds
+- **WebSocket Latency:** < 100ms
+
+---
+
+## 🗺️ Future Roadmap
+
+### Phase 1: Core Platform (✅ 75% Complete)
+- [x] Signal generation engine
+- [x] Basic bot management
+- [x] Advanced position sizing
+- [x] Entry filters
+- [x] Risk management
+- [ ] Comprehensive testing
+- [ ] Production deployment
+
+### Phase 2: Advanced Features (Q1 2026)
+- [ ] Smart order execution (TWAP, Iceberg)
+- [ ] Portfolio risk limits
+- [ ] Breakeven stops
+- [ ] Session-based trading
+- [ ] Performance analytics dashboard
+- [ ] Equity curve visualization
+
+### Phase 3: ML & Optimization (Q2 2026)
+- [ ] Adaptive ML parameters
+- [ ] Market regime detection
+- [ ] Multi-model ensemble
+- [ ] Backtesting framework
+- [ ] Strategy optimization
+
+### Phase 4: Scale & Enterprise (Q3 2026)
+- [ ] Multi-exchange support (Coinbase, Kraken)
+- [ ] Social trading features
+- [ ] Copy trading
+- [ ] API for third-party integrations
+- [ ] White-label solution
+
+### Phase 5: Advanced Analytics (Q4 2026)
+- [ ] Portfolio rebalancing
+- [ ] Tax reporting
+- [ ] Advanced charting
+- [ ] Custom indicators
+- [ ] Strategy marketplace
+
+---
+
+## 🔧 Development Guidelines
+
+### Code Standards
+- **Python:** PEP 8, type hints, docstrings
+- **TypeScript:** ESLint, Prettier
+- **Git:** Conventional commits
+- **Testing:** 80% code coverage target
+
+### Branching Strategy
+```
+main          → Production
+staging       → Staging environment
+develop       → Development
+feature/*     → New features
+bugfix/*      → Bug fixes
+hotfix/*      → Production hotfixes
+```
+
+### Deployment Process
+```
+1. Feature branch → PR to develop
+2. Code review + tests
+3. Merge to develop
+4. Deploy to staging
+5. QA testing
+6. Merge to main
+7. Deploy to production
+```
+
+---
+
+## 📚 Key Dependencies
+
+### Backend Critical
+- `fastapi` - Web framework
+- `sqlalchemy` - ORM
+- `python-binance` - Exchange API
+- `xgboost` - ML model
+- `pandas` - Data processing
+- `pydantic` - Data validation
+
+### Frontend Critical
+- `next` - React framework
+- `axios` - HTTP client
+- `zustand` - State management
+- `tailwindcss` - Styling
+- `lucide-react` - Icons
+
+---
+
+## 📞 Support & Maintenance
+
+### Monitoring
+- **Errors:** Sentry alerts
+- **Performance:** Datadog dashboards
+- **Uptime:** UptimeRobot checks
+
+### Backup Strategy
+- **Database:** Automated daily backups
+- **Code:** Git version control
+- **Configs:** Environment variable backups
+
+### Disaster Recovery
+- **RTO:** 4 hours (Recovery Time Objective)
+- **RPO:** 1 hour (Recovery Point Objective)
+- **Backup Retention:** 30 days
+
+---
+
+**Document Status:** Living Document  
+**Next Review:** December 2025  
+**Maintained By:** Development Team

@@ -1,0 +1,16 @@
+{
+  "feature_names": [
+    "order_book_imbalance",
+    "order_book_microprice_deviation",
+    "order_book_slope",
+    "rsi",
+    "vwap_position",
+    "trend_strength",
+    "returns_1h",
+    "returns_24h",
+    "volatility_1d"
+  ],
+  "metrics": {
+    "accuracy": 0.5
+  }
+}

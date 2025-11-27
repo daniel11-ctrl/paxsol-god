@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* Midnight Pro Theme */
+        --background: 222 47% 11%;
+        /* Deep Blue/Black */
+        --foreground: 210 40% 98%;
+
+        --card: 222 47% 11%;
+        --card-foreground: 210 40% 98%;
+
+        --popover: 222 47% 11%;
+        --popover-foreground: 210 40% 98%;
+
+        --primary: 262 83% 58%;
+        /* Neon Purple */
+        --primary-foreground: 210 40% 98%;
+
+        --secondary: 217 33% 17%;
+        /* Darker Blue */
+        --secondary-foreground: 210 40% 98%;
+
+        --muted: 217 33% 17%;
+        --muted-foreground: 215 20% 65%;
+
+        --accent: 262 83% 58%;
+        --accent-foreground: 210 40% 98%;
+
+        --destructive: 0 62% 30%;
+        --destructive-foreground: 210 40% 98%;
+
+        --border: 217 33% 20%;
+        --input: 217 33% 20%;
+        --ring: 262 83% 58%;
+
+        --radius: 0.75rem;
+
+        /* Custom Crypto Colors */
+        --crypto-buy: 142 71% 45%;
+        /* Neon Green */
+        --crypto-sell: 340 82% 52%;
+        /* Neon Red/Pink */
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        background-image:
+            radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.15), transparent 40%),
+            radial-gradient(circle at 0% 50%, rgba(59, 130, 246, 0.1), transparent 40%);
+        background-attachment: fixed;
+    }
+}
+
+@layer utilities {
+    .glass {
+        @apply bg-white/5 backdrop-blur-lg border border-white/10 shadow-xl;
+    }
+
+    .glass-hover {
+        @apply hover:bg-white/10 transition-all duration-300;
+    }
+
+    .text-glow {
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .text-glow-primary {
+        text-shadow: 0 0 15px rgba(124, 58, 237, 0.6);
+    }
+
+    .text-glow-buy {
+        text-shadow: 0 0 15px rgba(34, 197, 94, 0.6);
+    }
+
+    .text-glow-sell {
+        text-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+    }
+}
