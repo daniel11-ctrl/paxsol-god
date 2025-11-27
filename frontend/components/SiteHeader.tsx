@@ -59,7 +59,7 @@ export default function SiteHeader() {
       <div className="mx-auto max-w-7xl px-4 h-16 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <div className="font-bold text-xl tracking-tight text-glow-primary text-white">
-            Crypto Signals
+            Paxsol
           </div>
 
           <nav className="hidden md:flex items-center gap-1">

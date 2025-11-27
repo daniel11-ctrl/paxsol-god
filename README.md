@@ -1,4 +1,4 @@
-# Crypto Signals SaaS Platform
+# Paxsol - AI Trading Platform
 
 A comprehensive plan for building a profitable cryptocurrency trading signals SaaS platform that provides real-time trading signals, position recommendations, and portfolio management tools.
 

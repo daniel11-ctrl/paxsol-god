@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     SANDBOX: bool = False  # Sandbox mode for testing
     
     # App
-    APP_NAME: str = "Crypto Signals API"
+    APP_NAME: str = "Paxsol"
     DEBUG: bool = True
     
     # Models
